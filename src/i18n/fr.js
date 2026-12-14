@@ -359,6 +359,14 @@ export default {
   'basket.counterLabel': 'communes dans votre étude',
   'basket.price': '1 € pour 1 à {max} communes',
   'basket.free': 'Gratuit pendant le lancement.',
+  'basket.paid': 'Étude payée.',
+  'basket.payment.price': '1 €',
+  'basket.payment.pay': 'Payer {price}',
+  'basket.payment.consent': 'Je demande l’accès immédiat à l’étude et renonce à mon droit de rétractation.',
+  'basket.payment.terms': 'conditions de vente',
+  'basket.payment.stripe': 'Paiement par carte sur Stripe. Facture envoyée par e-mail.',
+  'basket.payment.done': 'Paiement reçu. Votre facture arrive par e-mail ; vous pouvez exporter l’étude.',
+  'basket.payment.unknown': 'Paiement fait sur un autre navigateur ? Écrivez-nous : <a href="mailto:{contact}">{contact}</a>.',
   'basket.left': 'Vous pouvez encore en ajouter {r}, pour le même prix.',
   'basket.leftOne': 'Vous pouvez encore en ajouter une, pour le même prix.',
   'basket.complete': 'Votre étude est complète : {max} communes, le maximum.',
@@ -575,13 +583,13 @@ export default {
   'doc.legal': {
     id: 'mentions',
     title: 'Mentions légales',
-    updated: '2026-11-22',
+    updated: '2026-12-14',
     intro: 'Informations prévues par la loi pour la confiance dans l’économie numérique (LCEN, article 6).',
     sections: [
       {
         title: 'Éditeur',
         paras: [
-          'Le site <b>fournyl.com</b> est édité par l’association <b>Vraie Forêt</b>, association loi 1901 dont le siège est au 4 allée Beau Rivage, 44200 Nantes, RNA W442030253 (<a href="https://vraieforet.com">vraieforet.com</a>). Le site est gratuit et sans publicité.',
+          'Le site <b>fournyl.com</b> est édité par l’association <b>Vraie Forêt</b>, association loi 1901 dont le siège est au 4 allée Beau Rivage, 44200 Nantes, RNA W442030253 (<a href="https://vraieforet.com">vraieforet.com</a>). Le site est gratuit et sans publicité ; seule l’étude de marché du panier est payante.',
           'Directeur de la publication : Yoann Grange.',
           'Contact : <a href="mailto:{contact}">{contact}</a>.',
         ],
@@ -591,12 +599,13 @@ export default {
         paras: [
           'GitHub Inc. (service GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — <a href="https://github.com">github.com</a>.',
           'Nom de domaine enregistré auprès d’OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.',
+          'Paiements : Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Dublin 2, Irlande — <a href="https://stripe.com/fr">stripe.com</a>.',
         ],
       },
       {
         title: 'Nature du service',
         paras: [
-          'Fournyl est un outil gratuit d’aide à la décision. Il calcule, pour chaque commune de France métropolitaine et de Corse, une note destinée aux boulangers qui cherchent où ouvrir ou reprendre une boulangerie. Les notes et les chiffres reposent uniquement sur des données publiques ; ils forment une <b>étude de marché documentaire</b>, sans enquête de terrain (loyers, état des boutiques, passage, prévisionnel), et ne constituent ni un conseil financier, juridique ou en investissement. Voir les <a href="aide/#conditions">conditions d’utilisation</a>.',
+          'Fournyl est un outil d’aide à la décision, gratuit sauf l’export de l’étude de marché. Il calcule, pour chaque commune de France métropolitaine et de Corse, une note destinée aux boulangers qui cherchent où ouvrir ou reprendre une boulangerie. Les notes et les chiffres reposent uniquement sur des données publiques ; ils forment une <b>étude de marché documentaire</b>, sans enquête de terrain (loyers, état des boutiques, passage, prévisionnel), et ne constituent ni un conseil financier, juridique ou en investissement. Voir les <a href="aide/#conditions">conditions d’utilisation</a>.',
         ],
       },
       {
@@ -625,13 +634,14 @@ export default {
   'doc.privacy': {
     id: 'confidentialite',
     title: 'Confidentialité',
-    updated: '2026-11-22',
-    intro: 'Fournyl ne demande aucun compte, ne dépose aucun cookie et ne vend aucune donnée. Voici exactement ce qui se passe quand vous utilisez le site.',
+    updated: '2026-12-14',
+    intro: 'Fournyl ne demande aucun compte, ne dépose aucun cookie et ne vend aucune donnée. Voici exactement ce qui se passe quand vous utilisez le site, et quand vous achetez une étude.',
     sections: [
       {
         title: 'Ce qui reste dans votre navigateur',
         paras: [
           'Votre <b>panier</b> (les communes que vous y ajoutez) et le fait d’avoir fermé le message d’accueil sont enregistrés dans le stockage local de votre navigateur (« localStorage »). Ils ne quittent jamais votre appareil et ne nous sont pas transmis. Vous pouvez les effacer à tout moment en supprimant les données du site dans votre navigateur.',
+          'Après l’achat d’une étude, la liste des communes payées et le numéro de la transaction Stripe sont gardés au même endroit, pour que l’export reste disponible.',
           'Si vous installez Fournyl comme application, une copie des pages et des données déjà consultées est gardée dans le cache du navigateur pour fonctionner hors connexion.',
         ],
       },
@@ -646,6 +656,13 @@ export default {
         paras: [
           'Comme tout serveur web, <b>GitHub Pages</b> reçoit votre adresse IP pour vous envoyer les pages et peut la conserver brièvement dans ses journaux, pour la sécurité du service (<a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>).',
           'Sur les fiches communes, la photo est chargée depuis <b>Wikimedia Commons</b> et la carte des points de vente depuis les serveurs de l’<b>IGN</b> : votre navigateur contacte directement ces services publics, qui voient donc votre adresse IP.',
+        ],
+      },
+      {
+        title: 'Achat d’une étude',
+        paras: [
+          'Le paiement se fait sur la page de <b>Stripe</b> (Stripe Payments Europe, Ltd., Irlande), qui reçoit votre carte, votre adresse e-mail et les informations de facturation que vous saisissez. Votre carte ne nous est jamais transmise. Stripe nous indique les codes des communes de l’étude, votre nom, votre e-mail et votre adresse de facturation, pour émettre la facture (<a href="https://stripe.com/fr/privacy">politique de confidentialité de Stripe</a>).',
+          'Ces informations servent uniquement à la facture et à répondre à une réclamation ; elles ne sont utilisées pour aucun envoi commercial. Les factures sont conservées dix ans, comme l’exige la loi (article L. 123-22 du code de commerce). Base légale : exécution du contrat et obligation légale (article 6.1.b et c du RGPD).',
         ],
       },
       {
@@ -667,8 +684,8 @@ export default {
   'doc.terms': {
     id: 'conditions',
     title: 'Conditions d’utilisation',
-    updated: '2026-11-22',
-    intro: 'Fournyl est gratuit et accessible sans inscription. En l’utilisant, vous acceptez les conditions ci-dessous, en particulier les limites des données.',
+    updated: '2026-12-14',
+    intro: 'Fournyl est gratuit et accessible sans inscription ; seul l’export de l’étude de marché du panier est payant (voir les <a href="aide/#vente">conditions de vente</a>). En utilisant le site, vous acceptez les conditions ci-dessous, en particulier les limites des données.',
     callout: [
       '<b>En bref.</b> Les notes sont calculées à partir de données publiques qui ont souvent <b>un à trois ans de retard</b> sur la réalité, et ne voient pas tout : loyers, état des boutiques, passage, projets en cours. Fournyl aide à <b>repérer des communes à étudier</b>. Son étude de marché repose sur ces seules données : elle ne remplace ni une visite sur place, ni l’avis d’un conseiller (chambre de métiers et de l’artisanat, banque, expert-comptable).',
     ],
@@ -710,6 +727,47 @@ export default {
         title: 'Évolution et droit applicable',
         paras: [
           'Ces conditions peuvent évoluer ; la date de mise à jour figure en bas de page. Elles sont soumises au droit français. Une question ? <a href="mailto:{contact}">{contact}</a>.',
+        ],
+      },
+    ],
+  },
+
+  'doc.sales': {
+    id: 'vente',
+    title: 'Conditions de vente',
+    updated: '2026-12-14',
+    intro: 'Ces conditions s’appliquent à l’achat de l’étude de marché du panier. Pendant le lancement, l’étude est gratuite et aucun paiement n’est demandé.',
+    sections: [
+      {
+        title: 'Vendeur',
+        paras: [
+          'Association <b>Vraie Forêt</b>, association loi 1901, 4 allée Beau Rivage, 44200 Nantes, RNA W442030253. Contact : <a href="mailto:{contact}">{contact}</a>.',
+        ],
+      },
+      {
+        title: 'Ce que vous achetez',
+        paras: [
+          'Une <b>étude de marché documentaire</b> de 1 à 5 communes, exportée en PDF depuis votre navigateur : la comparaison des communes thème par thème, puis la fiche complète de chacune. Elle rassemble les chiffres publics présentés sur les fiches du site, à la date de l’export, avec leurs limites (voir les <a href="aide/#conditions">conditions d’utilisation</a>). Ce n’est ni une enquête de terrain, ni un conseil.',
+          'Une étude payée compte jusqu’à 5 communes : après le paiement, vous pouvez encore en ajouter tant que l’étude n’est pas complète. L’export reste disponible dans le navigateur qui a servi au paiement ; s’il a été effacé, écrivez-nous.',
+        ],
+      },
+      {
+        title: 'Prix et paiement',
+        paras: [
+          '<b>1 € TTC</b> pour 1 à 5 communes. TVA non applicable, article 261-7-1° b du code général des impôts.',
+          'Le paiement se fait par carte sur la page sécurisée de <b>Stripe</b>, notre prestataire de paiement ; nous ne voyons jamais vos numéros de carte. La facture est émise au paiement et envoyée par Stripe à l’adresse e-mail que vous indiquez.',
+        ],
+      },
+      {
+        title: 'Accès immédiat et droit de rétractation',
+        paras: [
+          'L’étude est un contenu numérique fourni immédiatement après le paiement. Avant de payer, vous demandez expressément cet accès immédiat et reconnaissez perdre votre droit de rétractation (article L. 221-28, 13°, du code de la consommation). Un export impossible à cause d’une erreur de notre part est remboursé sur simple demande.',
+        ],
+      },
+      {
+        title: 'Réclamations',
+        paras: [
+          'Écrivez à <a href="mailto:{contact}">{contact}</a> ; nous répondons sous quinze jours. Ces conditions sont soumises au droit français.',
         ],
       },
     ],
