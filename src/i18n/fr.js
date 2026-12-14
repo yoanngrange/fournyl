@@ -350,7 +350,6 @@ export default {
   'basket.toMap': 'Ouvrir la carte',
   'basket.listTitle': 'Vos communes',
   'basket.removeOne': 'Retirer {name} du panier',
-  'basket.compareTitle': 'Comparaison',
   'basket.criterion': 'Critère',
   'basket.row.score': 'Note',
   'basket.row.cp': 'Code postal',
