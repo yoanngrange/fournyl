@@ -16,7 +16,7 @@ import { MAX_BASKET } from './basket.js';
  */
 export const PAYMENT_MODE = 'off';
 const LINKS = {
-  test: '', // https://buy.stripe.com/test_… (Stripe Dashboard, test mode)
+  test: 'https://buy.stripe.com/test_dRmeVc8ixesA5an9817kc00', // Stripe test mode (Vraie Forêt), Dec 14, 2026
   live: '', // https://buy.stripe.com/…
 };
 
