@@ -93,7 +93,9 @@ Start every milestone on Loire-Atlantique (44), then generalise.
 - ~~Public transport near each bakery~~ *Done (Nov 22, 2026):* GTFS feeds of transport.data.gouv.fr, lines within
   500 m grouped by network, stations by name; Bourgogne-Franche-Comté left out until its coaches are published
   (an OpenStreetMap complement was considered and set aside).
-- **Payment:** Stripe for the basket study (1 € for 1 to 5 communes), invoice generated at payment, no account.
+- **Payment** *(built Dec 14, 2026, test mode first)*: Stripe Payment Link for the basket study (1 € for 1 to 5
+  communes), invoice by Stripe at payment, no account, no server; sales terms on `/aide/#vente`. Before going live:
+  the live Payment Link and a consumer mediator (see OPERATIONS.md, Payment).
 
 ## Later
 - Van-tour route planning (OSRM / OpenRouteService): keep in mind.

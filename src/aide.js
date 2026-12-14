@@ -147,7 +147,7 @@ async function start() {
     roadSpeed: ROAD_SPEED_KMH,
     contact: t['contact.email'],
   };
-  const docs = [t['doc.terms'], t['doc.legal'], t['doc.privacy']].map((d) => legal(d, params));
+  const docs = [t['doc.terms'], t['doc.sales'], t['doc.legal'], t['doc.privacy']].map((d) => legal(d, params));
   const parts = [method(params), sources(meta, index), ...docs];
   const main = document.querySelector('main');
   main.innerHTML = `<div class="help-layout">

@@ -194,7 +194,10 @@ no hover tooltip. Commune page: no photo; name and score stay pinned under the s
 ("100 et +") keeps outliers such as Roissy-en-France (≈ 990).
 **Basket (Nov 2026):** one market study of 1 to 5 communes, exported in one PDF: a comparison grid (one column
 per commune), then every detailed figure of each commune. A counter shows "n / 5" and the single price
-(1 € for 1 to 5 communes); free during the launch, no payment yet. A sixth commune is refused with a notice.
+(1 € for 1 to 5 communes); free during the launch (`PAYMENT_MODE = 'off'`). A sixth commune is refused with a notice.
+**Payment (Dec 2026):** when on, an unpaid basket shows a consent box (immediate access, withdrawal right waived)
+and "Payer 1 €" (Stripe Payment Link); back from Stripe, "Étude payée" and the export button. A paid study
+grows up to 5 communes; more than 5 in total asks for a new payment. Sales terms: `/aide/#vente`.
 **Market study PDF (Nov 19, 2026):** with 2 to 5 communes, one landscape document confronting them theme by theme
 (`src/lib/compare-view.js`): one table per theme, one column per commune, header repeated on each page, the most
 favourable value of a row flagged "meilleur", a bar scaled on the row under every figure. Themes: summary, why this
@@ -261,8 +264,9 @@ Kept up to date with every milestone that adds or changes a criterion.
   "around me" (geolocation asked only on tap, ~100 km across), and the *En boutique / En tournée* switch.
   Bottom sheet: ranking, plus the delivery settings in round mode. Selecting a commune shows a strip
   (name, score, link); the details open on the commune page (a real, shareable URL), not a full-screen sheet.
-- **Payment (planned):** the basket study is paid once (Stripe), an invoice is generated at payment; no account,
-  nothing stored on our side beyond what the payment provider keeps. Still free during the launch.
+- **Payment (Dec 2026):** the basket study is paid once through a Stripe Payment Link, which emails the invoice;
+  no account, no server, nothing stored on our side beyond what Stripe keeps (the browser remembers the paid
+  communes in localStorage). See `src/lib/payment.js` and OPERATIONS.md. Free during the launch.
 - **PWA:** installable (`manifest.webmanifest`), service worker `sw.js`: app shell cached per build,
   data and pages network-first with a cache of the last ~120 files viewed (all of France is ~250 MB).
 - **First visit notice:** what the scores are and are not, dismissed once per browser (localStorage).

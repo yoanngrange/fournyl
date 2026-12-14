@@ -86,3 +86,32 @@ Pages carry a static summary (key figures, links) for search engines instead.
 After each deploy, `scripts/indexnow.py` submits every URL of the live sitemaps to IndexNow (Bing, Yandex, Seznam,
 Naver), 10,000 per request. The key is `INDEXNOW_KEY` in `pipeline/config.py`, served at `/<key>.txt` from `public/`.
 A failure is printed and never fails the deploy. Google does not use IndexNow (it reads `sitemap.xml`).
+
+## Payment (Stripe Payment Link, Dec 2026)
+The market study of the basket (1 to 5 communes) costs 1 €. There is no server: a Stripe **Payment Link** takes the
+payment and sends the invoice, then brings the buyer back to `/panier/?paye={CHECKOUT_SESSION_ID}`, where
+`src/lib/payment.js` unlocks the export in that browser. The site cannot check the payment (that needs a server):
+accepted, since the study only gathers figures the commune pages show for free (Yoann, Dec 14, 2026).
+
+Stripe account: **Vraie Forêt** (the association, same account as basic-map). Set up once per mode, test first:
+1. Stripe Dashboard (test mode) > Product catalogue > Add product "Étude de marché Fournyl (1 à 5 communes)",
+   one-off price **1,00 €**.
+2. Payment Links > New: that product, quantity fixed at 1, no promotion codes.
+   - Options: **Create an invoice PDF** (post-purchase invoice) with the footer
+     "TVA non applicable, art. 261-7-1° b du CGI." and Vraie Forêt's address; collect the customer's name and
+     billing address; allow business customers to add a tax ID; optional custom text field "SIRET (achat
+     professionnel)".
+   - After payment: **Don't show confirmation page** > redirect to
+     `https://fournyl.com/panier/?paye={CHECKOUT_SESSION_ID}`.
+3. Paste the link (`https://buy.stripe.com/test_…`) into `LINKS.test` in `src/lib/payment.js`.
+4. Settings > Emails: send invoices and receipts for successful payments (live mode only: Stripe sends no email
+   in test mode).
+
+Modes (`PAYMENT_MODE` in `src/lib/payment.js`): `off` (free during the launch, the default online), `test`, `live`.
+To try the test flow on the real site without opening it to anyone: open `https://fournyl.com/panier/?paiement=test`
+(kept in that browser; `?paiement=off` goes back), pay with the test card 4242 4242 4242 4242. Going live: the
+same steps in live mode, `LINKS.live`, then `PAYMENT_MODE = 'live'`.
+
+The communes of each study reach Stripe as the payment's client reference (`44109_44143`, Payment details >
+Checkout summary). A buyer who paid from another browser, or who cleared the site data, writes to the contact
+address: unlock by hand (`?paiement=` is not enough; send the PDF) or refund from the Dashboard.

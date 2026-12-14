@@ -23,7 +23,8 @@ Explain trade-offs briefly when you deviate from this file.
   (no third-party basemap needed for the MVP).
 - **Data pipeline:** Python 3.12 (`pipeline/`), pandas + geopandas. Produces static JSON/GeoJSON in `public/data/`.
 - **Hosting:** GitHub Pages. A GitHub Action runs the pipeline on a schedule and deploys.
-- **No accounts, payments or server in the MVP.** Shortlist lives in `localStorage`.
+- **No accounts and no server.** The basket lives in `localStorage`. Payment (Dec 2026) is a Stripe Payment Link
+  (`src/lib/payment.js`): no server, the export is unlocked in the browser on the way back from Stripe.
 
 ## Conventions
 

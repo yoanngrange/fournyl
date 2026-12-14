@@ -793,6 +793,8 @@ body.page { height: auto; background: var(--paper); overflow-x: clip; }
 .basket-export { margin: 18px 0 0; padding: 14px 16px; border: var(--line); background: var(--paper-2); }
 .basket-export .help-small { margin: 8px 0 0; }
 .basket-export .btn:disabled { cursor: not-allowed; }
+.pay-consent { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; }
+.pay-consent input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--ink); }
 /* Counter: one square per commune of the study, 5 at most for the same price */
 .basket-counter { margin: 18px 0 0; padding: 14px 16px; border: var(--line); background: var(--paper-2); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; align-items: center; }
 .basket-counter p { margin: 0; grid-column: 2; }

@@ -1,15 +1,17 @@
 // Basket page (/panier/): one market study of 1 to 5 communes kept aside in this browser, compared side by side
 // and exported to PDF in one go through the browser's print dialog: the comparison, then one full sheet per commune.
-// One price for 1 to 5 communes (1 €, free during the launch: no payment yet).
+// One price for 1 to 5 communes (1 €), paid through a Stripe Payment Link (src/lib/payment.js); free while
+// PAYMENT_MODE is 'off' (launch).
 // The list lives in localStorage only; data comes from data/communes-index.json and data/commune/<code>.json.
 import t from './i18n/fr.js';
 import { BIN_COLOURS, WEIGHTS, bin, category, score } from './lib/scoring.js';
-import { fmtCriterion, fmtInt, fmtPostcode, fmtSigned, tr } from './lib/format.js';
+import { fmtCriterion, fmtInt, fmtPostcode, fmtSigned, helpLink, tr } from './lib/format.js';
 import { MAX_BASKET, readBasket, toggleBasket } from './lib/basket.js';
 import { communeHTML, getJSON, wireCommune } from './lib/commune-view.js';
 import { compareHTML, wireCompare } from './lib/compare-view.js';
 import { communePath } from './lib/slug.js';
 import { addChrome } from './lib/chrome.js';
+import { handleReturn, isPaid, paymentMode, paymentUrl } from './lib/payment.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
 const crime = (v) => (v == null ? t['card.notPublished'] : `${fmtCriterion('crime', v)} ‰`);
@@ -70,6 +72,8 @@ async function start() {
 
   const main = document.querySelector('main');
   addChrome();
+  const mode = paymentMode();
+  let returned = handleReturn(); // 'paid' / 'unknown' once, on the way back from Stripe
   const printDoc = document.createElement('div');
   printDoc.id = 'print-doc';
   printDoc.setAttribute('aria-hidden', 'true');
@@ -138,14 +142,16 @@ async function start() {
   }
 
   /** "3 / 5": five squares, filled for each commune in the study, and the single price. */
-  function counter(n) {
+  function counter(n, paid) {
     const r = MAX_BASKET - n;
     const boxes = Array.from({ length: MAX_BASKET }, (_, i) => `<i class="${i < n ? 'is-on' : ''}"></i>`).join('');
     const left = r > 1 ? tr('basket.left', { r }) : r === 1 ? t['basket.leftOne'] : tr('basket.complete', { max: MAX_BASKET });
     return `<div class="basket-counter" role="status">
         <div class="basket-meter" aria-hidden="true">${boxes}</div>
         <p><b class="num">${tr('basket.counter', { n: Math.min(n, MAX_BASKET), max: MAX_BASKET })}</b> ${t['basket.counterLabel']}</p>
-        <p class="basket-price"><b>${tr('basket.price', { max: MAX_BASKET })}</b> · ${t['basket.free']}</p>
+        <p class="basket-price"><b>${tr('basket.price', { max: MAX_BASKET })}</b>${
+          mode === 'off' ? ` · ${t['basket.free']}` : paid && n ? ` · ${t['basket.paid']}` : ''
+        }</p>
         <p>${n > MAX_BASKET ? '' : left}</p>
       </div>`;
   }
@@ -156,21 +162,31 @@ async function start() {
     const list = basket();
     if (!list.length) {
       main.innerHTML = `<h1>${t['basket.title']}</h1><p class="doc-intro">${t['basket.intro']}</p>
-        ${counter(0)}<div class="callout"><p>${t['basket.empty']}</p></div><p><a class="btn" href="./">${t['basket.toMap']}</a></p>${contents()}`;
+        ${counter(0, false)}<div class="callout"><p>${t['basket.empty']}</p></div><p><a class="btn" href="./">${t['basket.toMap']}</a></p>${contents()}`;
       return;
     }
     // Baskets filled before the 5-commune limit (Nov 2026) can hold more: the export waits until some are removed.
     const tooMany = list.length > MAX_BASKET;
+    const paid = !tooMany && isPaid(list.map((c) => c.code), mode);
+    const notice = returned
+      ? `<div class="callout" role="status"><p>${returned === 'paid' ? t['basket.payment.done'] : tr('basket.payment.unknown', { contact: t['contact.email'] })}</p></div>`
+      : '';
+    returned = null;
+    // Unpaid: the buyer asks for immediate access and waives the withdrawal right (digital content), then pays.
+    const action = paid || tooMany
+      ? `<button type="button" class="btn" id="export"${tooMany ? ' disabled' : ''}>${t['basket.export']}</button>
+        <p class="help-small">${t['basket.exportHelp']}</p>
+        <p class="help-small" id="export-status" role="status" aria-live="polite"></p>`
+      : `<p class="pay-consent"><input type="checkbox" id="pay-consent"> <label for="pay-consent">${t['basket.payment.consent']}</label> ${helpLink('vente', t['basket.payment.terms'])}</p>
+        <button type="button" class="btn" id="pay" disabled>${tr('basket.payment.pay', { price: t['basket.payment.price'] })}</button>
+        <p class="help-small">${t['basket.payment.stripe']}</p>`;
     const swatch = (c) => `<span class="swatch ${c.cat === 'avoid' ? 'is-hatched' : ''}" style="background:${c.fill}"></span>`;
     main.innerHTML = `<h1>${t['basket.title']}</h1>
       <p class="doc-intro">${t['basket.intro']}</p>
-      ${counter(list.length)}
+      ${notice}
+      ${counter(list.length, paid)}
       ${tooMany ? `<div class="callout" role="alert"><p>${tr('basket.tooMany', { n: list.length, max: MAX_BASKET, r: list.length - MAX_BASKET })}</p></div>` : ''}
-      <div class="basket-export">
-        <button type="button" class="btn" id="export"${tooMany ? ' disabled' : ''}>${t['basket.export']}</button>
-        <p class="help-small">${t['basket.exportHelp']}</p>
-        <p class="help-small" id="export-status" role="status" aria-live="polite"></p>
-      </div>
+      <div class="basket-export">${action}</div>
       <h2>${t['basket.listTitle']}</h2>
       <ul class="sel-list">${list
         .map(
@@ -186,7 +202,12 @@ async function start() {
       ${list.length > 1 ? `<h2>${t['basket.compareTitle']}</h2>${compareTable(list)}` : ''}
       ${contents()}`;
 
-    main.querySelector('#export').addEventListener('click', (e) => exportPdf(main.querySelector('#export-status'), e.currentTarget));
+    main.querySelector('#export')?.addEventListener('click', (e) => exportPdf(main.querySelector('#export-status'), e.currentTarget));
+    const pay = main.querySelector('#pay');
+    if (pay) {
+      main.querySelector('#pay-consent').addEventListener('change', (e) => (pay.disabled = !e.currentTarget.checked));
+      pay.addEventListener('click', () => location.assign(paymentUrl(list.map((c) => c.code), mode)));
+    }
     for (const btn of main.querySelectorAll('.sel-remove')) {
       btn.addEventListener('click', () => {
         toggleBasket(btn.dataset.code);
