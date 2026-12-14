@@ -1,11 +1,11 @@
-// Basket page (/panier/): one market study of 1 to 5 communes kept aside in this browser, compared side by side
-// and exported to PDF in one go through the browser's print dialog: the comparison, then one full sheet per commune.
+// Basket page (/panier/): one market study of 1 to 5 communes kept aside in this browser (listed, not compared on
+// screen: the comparison is in the PDF), exported to PDF in one go through the browser's print dialog: the comparison, then one full sheet per commune.
 // One price for 1 to 5 communes (1 €), paid through a Stripe Payment Link (src/lib/payment.js); free while
 // PAYMENT_MODE is 'off' (launch).
 // The list lives in localStorage only; data comes from data/communes-index.json and data/commune/<code>.json.
 import t from './i18n/fr.js';
 import { BIN_COLOURS, WEIGHTS, bin, category, score } from './lib/scoring.js';
-import { fmtCriterion, fmtInt, fmtPostcode, fmtSigned, helpLink, tr } from './lib/format.js';
+import { fmtPostcode, helpLink, tr } from './lib/format.js';
 import { MAX_BASKET, readBasket, toggleBasket } from './lib/basket.js';
 import { communeHTML, getJSON, wireCommune } from './lib/commune-view.js';
 import { compareHTML, wireCompare } from './lib/compare-view.js';
@@ -14,45 +14,6 @@ import { addChrome } from './lib/chrome.js';
 import { handleReturn, isPaid, paymentMode, paymentUrl } from './lib/payment.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-const crime = (v) => (v == null ? t['card.notPublished'] : `${fmtCriterion('crime', v)} ‰`);
-const known = (key, v) => (v == null ? t['card.notPublished'] : fmtCriterion(key, v));
-
-// Rows of the comparison: label, value, number used to find the best (null: no "best"), higher is better?
-const ROWS = [
-  ['basket.row.score', (c) => (c.score == null ? '–' : `${c.score} / 100`), (c) => c.score, true],
-  ['basket.row.cp', (c) => fmtPostcode(c.cp) || '–', () => null, null],
-  ['card.inhabitants', (c) => fmtInt(c.pop), (c) => c.pop, null],
-  ['card.growthYearly', (c) => fmtSigned(c.v.growth), (c) => c.v.growth, true],
-  ['card.bakeries', (c) => (c.bakeries ? fmtInt(c.bakeries) : t['card.none']), () => null, null],
-  ['card.perBakery', (c) => (c.bakeries ? fmtInt(c.pop / c.bakeries) : t['card.noBakery']), (c) => (c.bakeries ? c.pop / c.bakeries : null), true],
-  ['crit.bakery_age', (c) => (c.bakeries ? known('bakery_age', c.v.bakery_age) : '–'), (c) => c.v.bakery_age, true],
-  ['card.income', (c) => known('income', c.v.income), (c) => c.v.income, true],
-  ['card.crime', (c) => crime(c.v.crime), (c) => c.v.crime, false],
-];
-
-function compareTable(compared, { links = true } = {}) {
-  const head = compared
-    .map((c) => {
-      const name = links ? `<a href="${communePath(c.depName, c.name, c.code)}">${esc(c.name)}</a>` : `<b>${esc(c.name)}</b>`;
-      return `<th scope="col">${name}<br><small>${esc(c.depName)}</small></th>`;
-    })
-    .join('');
-  const body = ROWS.map(([key, show, num, higher]) => {
-    const vals = compared.map(num);
-    const set = vals.filter((x) => x != null);
-    const best = higher == null || set.length < 2 ? null : higher ? Math.max(...set) : Math.min(...set);
-    const cells = compared
-      .map((c, i) => {
-        const isBest = best != null && vals[i] === best && new Set(set).size > 1;
-        return `<td class="num${isBest ? ' is-best' : ''}">${show(c)}${isBest ? ` <span class="best-tag">${t['basket.best']}</span>` : ''}</td>`;
-      })
-      .join('');
-    return `<tr><th scope="row">${t[key]}</th>${cells}</tr>`;
-  }).join('');
-  return `<div class="table-wrap"><table class="sel-table stack-rows" style="--cols:${compared.length}">
-    <thead><tr><th scope="col"><span class="visually-hidden">${t['basket.criterion']}</span></th>${head}</tr></thead>
-    <tbody>${body}</tbody></table></div>`;
-}
 
 async function start() {
   const [index, deps] = await Promise.all([getJSON('communes-index.json'), getJSON('departements.geojson')]);
@@ -199,7 +160,6 @@ async function start() {
           </li>`,
         )
         .join('')}</ul>
-      ${list.length > 1 ? `<h2>${t['basket.compareTitle']}</h2>${compareTable(list)}` : ''}
       ${contents()}`;
 
     main.querySelector('#export')?.addEventListener('click', (e) => exportPdf(main.querySelector('#export-status'), e.currentTarget));

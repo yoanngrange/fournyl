@@ -198,6 +198,7 @@ per commune), then every detailed figure of each commune. A counter shows "n / 5
 **Payment (Dec 2026):** when on, an unpaid basket shows a consent box (immediate access, withdrawal right waived)
 and "Payer 1 €" (Stripe Payment Link); back from Stripe, "Étude payée" and the export button. A paid study
 grows up to 5 communes; more than 5 in total asks for a new payment. Sales terms: `/aide/#vente`.
+The basket page lists the communes only: the side-by-side comparison is in the PDF, not on screen (Yoann, Dec 14, 2026).
 **Market study PDF (Nov 19, 2026):** with 2 to 5 communes, one landscape document confronting them theme by theme
 (`src/lib/compare-view.js`): one table per theme, one column per commune, header repeated on each page, the most
 favourable value of a row flagged "meilleur", a bar scaled on the row under every figure. Themes: summary, why this
